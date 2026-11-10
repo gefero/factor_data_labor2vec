@@ -20,7 +20,7 @@ ajuste:
   tipo: transformer           # transformer | gru
   desde_cero: false           # true = el mismo transformer sin pre-entrenar
   congelar_embeddings: true
-  lr: 0.01
+  lr: 0.001                   # elegida por validación en T1 (fase 6 de v0, corrida t1_l2v_lr0001)
   decaimiento_capa: 0.95
   decaimiento_epoca: 0.8
   weight_decay_cabeza: 0.01

@@ -276,7 +276,7 @@ La primera versión de esta prueba comparaba cada alterado contra **todos** los 
 1. **v1 predice peor el empleo que v0, de verdad**: +0,11 nats sobre los mismos casos, diez veces el ruido de semilla, parejo para todas las personas y presente aun con documentos idénticos. No es la codificación de la persona, es el modelo entrenado.
 2. El déficit está sobre todo en **reconocer qué variable falta** dentro de un mes, y hay un extra en el **primer mes después de un hueco**.
 3. **El SOP no mejoró**: la ganancia aparente era el atajo.
-4. Entre las hipótesis de la sección 3, la semilla queda descartada. La especialización en documentos con huecos queda debilitada: el déficit es igual en personas sin huecos. La que mejor encaja es la **dilución del gradiente**: con ~23 % de objetivos `SINREG` casi gratis, el empleo pesa menos en el MLM, mientras el SOP mantiene su peso fijo y además ofrecía un atajo fácil de aprender. Esta hipótesis sólo se prueba re-entrenando.
+4. Entre las hipótesis de la sección 3, la semilla queda descartada. La especialización en documentos con huecos queda debilitada: el déficit es igual en personas sin huecos. La que mejor encaja es la **dilución del gradiente**: con ~23 % de objetivos `SINREG` casi gratis, el empleo pesa menos en el MLM, mientras el SOP mantiene su peso fijo y además ofrecía un atajo fácil de aprender. Esta hipótesis sólo se prueba re-entrenando. **(Actualización del 2026-11-09: se probó con v1.1 y quedó descartada; ver `v1_1/informes/fase3.md`.)**
 5. Esto **no dice todavía que v1 sea peor en las tareas**. Lo decide la fase 4.
 
 ## 7. Qué sigue (para decidir)
