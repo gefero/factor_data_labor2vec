@@ -1,23 +1,25 @@
 # Fase 4: v0, v1 y v1.1 en las tareas
 
-Generado el 2026-11-10. Plan: `plans/PLAN_v1_1_fase4.md`. Antecedentes: `plans/PLAN_v1.md` (criterio de éxito de v1), `v1/informes/fase3.md` y `fase3_evaluacion.md` (pre-entrenamiento de v1), `v1_1/informes/fase3.md` (pre-entrenamiento de v1.1) y los informes de las fases 6, 6b y 8 de v0.
+Generado el 2026-11-10 y actualizado el 2026-11-11 con la fase 4b (sección 11), que corrige varias conclusiones de las secciones 4 a 9: donde hay diferencia, las secciones 9 y 11 mandan. Plan: `plans/PLAN_v1_1_fase4.md` (fase 4b: `plans/PLAN_v1_1_fase4b.md`). Antecedentes: `plans/PLAN_v1.md` (criterio de éxito de v1), `v1/informes/fase3.md` y `fase3_evaluacion.md` (pre-entrenamiento de v1), `v1_1/informes/fase3.md` (pre-entrenamiento de v1.1) y los informes de las fases 6, 6b y 8 de v0.
 
 Archivos que acompañan a este informe, en `v1_1/informes/fase4/`:
 
 - `t1.md`, `t2.md`, `t3.md`, `t4.md`, `t2c.md`, `t3d.md`, `t4c.md`: tablas completas por tarea (`scripts/comparar_versiones.py`).
 - `detalle.json`: todo lo demás que se cita acá (`scripts/fase4_detalle.py`).
 - `corridas.md`: las 107 corridas una por una (las 64 de esta fase y sus 43 pares de v0).
+- `fase4b.md` y `fase4b.json`: la comparación con los otros dos pre-entrenados de v0 (`scripts/fase4b_comparar.py`; sección 11). Las 24 corridas nuevas están en `v0/runs/pre_s1/` y `pre_s2/`.
 
 ## Resumen
 
-- **Escribir los meses sin registro no perjudica al transformer y lo ayuda un poco.** En las 7 tareas, v1 y v1.1 igualan o superan a v0. Las ganancias son chicas: como mucho +0,013 en métricas que valen entre 0,6 y 0,8.
-- **v1 mejora T1, y eso es firme.** La AUL sube de 0,619 a 0,628 (+0,010 [+0,005, +0,014]). La misma diferencia aparece en las personas de validación (+0,010 [+0,006, +0,014]), con la etiqueta de 2021 y en los 9 pares de semillas.
+- **Qué dejó la fase 4b (sección 11).** Se ajustaron en T1, T3, T4 y T2c los otros dos pre-entrenados de v0. Resultado: **sólo dos ventajas sobreviven al azar del pre-entrenamiento: la de v1 en T1 y la de v1.1 en T2c.** Las mejoras de v1 en T3 y T4 y la de v1.1 en T4 se explican por que el pre-entrenado de v0 que usé de referencia (semilla 0) quedó 0,004-0,006 por debajo de los otros dos en esas tareas. Lo que sigue en este resumen está escrito con esa corrección.
+- **Escribir los meses sin registro no perjudica al transformer y lo ayuda un poco, en dos tareas.** En las 7 tareas, v1 y v1.1 igualan o superan a v0. Las ganancias que resisten son chicas: +0,010 a +0,017 en T1 (v1) y +0,006 a +0,008 en T2c (v1.1).
+- **v1 mejora T1, y eso es firme.** La AUL sube de 0,619 a 0,628 (+0,010 [+0,005, +0,014]). La misma diferencia aparece en las personas de validación (+0,010 [+0,006, +0,014]), con la etiqueta de 2021 y en los 9 pares de semillas. **Resiste también al azar del pre-entrenamiento:** contra los otros dos pre-entrenados de v0 la diferencia es +0,012 y +0,017, y los tres v0 quedan en un rango de 0,007, menos que el margen mínimo de v1 (+0,010).
 - **Que v1 «alcance» a la logística con variables de tiempo no es firme.** En test queda a −0,006 [−0,013, +0,001], que según la regla del plan cuenta como alcanzarla. En validación queda a −0,009 [−0,016, −0,002], significativamente por debajo. v1 achica la distancia a la mitad, pero no se puede afirmar que la cierre.
 - **Criterio de éxito de `PLAN_v1.md`:** v1 lo cumple tal como se fijó (sobre test), por margen estrecho y con la salvedad anterior. v1.1 no lo cumple: en T1 empata con v0.
-- **v1.1 es la mejor versión en T2c**, con holgura y también en validación (+0,008 contra v0, +0,007 contra v1). En T1 queda por debajo de v1 (−0,008). En las otras cinco tareas v1 y v1.1 empatan o difieren menos que el ruido.
+- **v1.1 es la mejor versión en T2c**, con holgura y también en validación (+0,008 contra v0, +0,007 contra v1). **Resiste al azar del pre-entrenamiento:** +0,006 a +0,008 en test y +0,004 a +0,008 en validación contra los tres v0, con el intervalo fuera del cero en las seis comparaciones. En T1 queda por debajo de v1 (−0,008). En las otras cinco tareas v1 y v1.1 empatan o difieren menos que el ruido.
 - **Un pre-entrenamiento peor en su propia tarea no dio peores resultados.** v1 y v1.1 completan las variables de empleo peor que v0 (+0,11 y +0,16 nats), y aun así rinden igual o mejor que v0 en las tareas.
 - **Sin pre-entrenamiento, los huecos no ayudan de forma clara.** El GRU con huecos empata con el GRU de v0 en 6 tareas y queda apenas abajo en T4.
-- **Límite principal:** hay una sola corrida de pre-entrenamiento de v1 y una de v1.1. No se puede separar «la versión es mejor» de «esa corrida salió mejor».
+- **Límite principal, ahora más acotado:** de v1 y de v1.1 sigue habiendo una sola corrida de pre-entrenamiento. La fase 4b midió el azar sólo en v0 (tres pre-entrenamientos); no se puede asegurar que v1 y v1.1 varíen igual. Lo que se afirma de T1 y T2c vale contra ese azar medido en v0.
 
 ## 1. Las tres versiones
 
@@ -452,19 +454,19 @@ Transformer pre-entrenado menos el mismo transformer sin pre-entrenar, dentro de
 **Establecido:**
 
 1. Escribir los meses sin registro no perjudica al transformer en ninguna de las 7 tareas, y el costo de cómputo del ajuste fino casi no cambia.
-2. v1 mejora T1 respecto de v0 en +0,010 de AUL. Se repite en validación, con la etiqueta de 2021 y en todas las semillas.
-3. v1 mejora T4 respecto de v0 (+0,006 en test, +0,004 en validación). La ganancia está en distinguir la dirección del cambio.
-4. v1.1 es la mejor versión en T2c (+0,008 sobre v0, +0,007 sobre v1), en test y en validación.
+2. v1 mejora T1 respecto de v0 en +0,010 de AUL. Se repite en validación, con la etiqueta de 2021 y en todas las semillas, **y contra los tres pre-entrenamientos de v0** (+0,010, +0,012 y +0,017; fase 4b).
+3. v1.1 es la mejor versión en T2c (+0,008 sobre v0, +0,007 sobre v1), en test y en validación, **y contra los tres pre-entrenamientos de v0** (+0,006 a +0,008 en test, +0,004 a +0,008 en validación; fase 4b).
 5. v1.1 no reproduce la mejora de v1 en T1: queda −0,008 por debajo, y la diferencia está en las personas con hasta 50 % de huecos.
 6. El transformer sigue por debajo de la logística con variables de tiempo en T1, con v0 y con v1.1. Con v1 la distancia baja a la mitad o menos.
 7. El GRU no gana nada con los huecos.
 
-**Probable:** que v1 mejore T3 respecto de v0 y de v1.1 (+0,008 y +0,005 en test; mismo signo y significativo en validación, con rangos de semillas que se tocan), y que v1.1 mejore T4 respecto de v0.
+**Era «probable» o «firme» antes de la fase 4b y ya no está establecido** (sección 11): la mejora de v1 en T3 (+0,008 contra v0 s0, +0,003 y +0,004 contra los otros dos, y −0,001 en validación) y en T4 (+0,006, +0,002 y +0,002; en validación −0,001 y 0,000), y la de v1.1 en T4 (+0,005, +0,001 y +0,001). Eran reales contra el pre-entrenado de v0 que usé de referencia, pero ese quedó por debajo de los otros dos.
 
 **No establecido:**
 
 - Que v1 alcance a la logística con tiempo en T1. Lo cumple con la regla del plan sobre test y no lo cumple en validación.
-- Cualquier diferencia entre versiones en T3d.
+- Que v1.1 mejore T1: contra el pre-entrenado de v0 de referencia da +0,002, y contra los otros dos +0,004 y +0,009. El IC incluye el cero en dos de las tres comparaciones, en test y en validación.
+- Cualquier diferencia entre versiones en T3, T4 y T3d.
 
 **Hipótesis, sin probar:**
 
@@ -474,8 +476,8 @@ Transformer pre-entrenado menos el mismo transformer sin pre-entrenar, dentro de
 
 **Límites:**
 
-- **Una sola corrida de pre-entrenamiento de v1 y una de v1.1.** Las 3 semillas de cada versión son del ajuste fino y parten del mismo pre-entrenado. Parte de la diferencia entre versiones puede ser el azar de ese único pre-entrenamiento. En v0 existen otros dos pre-entrenados (`pre_150ep_s1`, `_s2`) que nunca se ajustaron en estas tareas: con ellos se podría medir cuánto mueve ese azar.
-- **Las diferencias son chicas:** como mucho +0,013, y las firmes entre +0,006 y +0,010.
+- **Una sola corrida de pre-entrenamiento de v1 y una de v1.1.** Las 3 semillas de cada versión son del ajuste fino y parten del mismo pre-entrenado. Parte de la diferencia entre versiones puede ser el azar de ese único pre-entrenamiento. La fase 4b lo midió en v0, con tres pre-entrenamientos (sección 11); en v1 y v1.1 no se pudo.
+- **Las diferencias son chicas:** las que resisten al azar van de +0,006 a +0,017.
 - **La validación no es una muestra virgen:** se usó para elegir la mejor época. Sirve para ver si una diferencia entre versiones se repite, que es para lo que la uso.
 - **La lectura por validación y las etiquetas «firme / probable / empate» las definí después de ver los resultados.** La regla del plan era ambigua y la informo en sus dos lecturas.
 - **T3d tiene 1.683 personas de test** y sus predicciones cambian mucho de una semilla a otra.
@@ -488,19 +490,84 @@ Transformer pre-entrenado menos el mismo transformer sin pre-entrenar, dentro de
 - **Dije que v1 «cumple el criterio» sin matiz.** La mejora en T1 es firme; lo de alcanzar a la logística, no.
 - **Dije que el GRU con huecos empata en las 7 tareas.** En T4 queda apenas abajo, también en validación.
 - **Anoté el MAE y el F1 de T4 como indicio de mejora.** Son sobre todo un cambio en cuántas veces se predice «igual».
+- **Tomé el pre-entrenado de v0 de la semilla 0 como «el» valor de v0.** Era una sola corrida y resultó de las más bajas en T3 y T4. Por eso presenté como mejoras de v1 y v1.1 en T3 y T4 cosas que son, en buena parte, azar del pre-entrenamiento de v0 (sección 11). La mejora de v1 en T3 y la de v1.1 en T4 las llamé «probables»; ya no.
 - **En el plan sobreestimé el costo** (45-60 h contra 30,8 h) y escribí una regla de ruido de semilla ambigua.
 
-## 11. Qué sigue (para decidir)
+## 11. Fase 4b: el azar del pre-entrenamiento
 
-Nada de esto está decidido ni encolado. Cada opción necesita su plan y aprobación.
+Plan: `plans/PLAN_v1_1_fase4b.md`. Los jobs 1186594 a 1186617 (24 corridas) corrieron el 2026-11-10 en Mendieta y terminaron todos bien, en 16 a 39 minutos cada uno.
 
-1. **Medir el azar del pre-entrenamiento con modelos que ya existen.** Ajustar en T1 (y, si se quiere, T3, T4 y T2c) los pre-entrenados de v0 con semillas 1 y 2. Son ~30 min de GPU por corrida, sin pre-entrenar nada. Dice si +0,010 en T1 es más de lo que cambia v0 de un pre-entrenamiento a otro.
-2. **Otra semilla de pre-entrenamiento de v1** (~5,5 h de GPU, más su ajuste fino). Es la prueba directa de que la ventaja es de la versión y no de esa corrida.
-3. **Aislar los arreglos de v1.1.** Un pre-entrenamiento con el SOP sin atajo y con los `SINREG` como objetivos del MLM (~5,5 h). Prueba la hipótesis de por qué v1 gana en T1 y podría juntar lo mejor de las dos versiones.
-4. **Seguir con `PLAN_v1.md`:** control con un solo token `SINREG` (fase 5) y análisis de qué aprendió el modelo sobre los huecos (fase 6), con v1 como modelo principal.
-5. **Indicador de campo dentro del evento** (`v1/informes/fase3_evaluacion.md`, D5). Sigue pendiente y afecta a las tres versiones. A la luz de la sección 8, su efecto sobre las tareas es incierto.
+### Qué se hizo
 
-**Recomendación:** primero la 1. Es la más barata y ataca el límite principal de este informe. Si la ventaja de v1 supera ese ruido, la 3 antes que la 4, porque decide qué pre-entrenamiento se usa en adelante.
+En v0 hay tres pre-entrenamientos de 150 épocas, con semillas 0, 1 y 2. La fase 4 usó sólo el de semilla 0. Se ajustaron en T1, T3, T4 y T2c los de semillas 1 y 2, con el mismo ajuste fino (3 semillas de ajuste cada uno). Así cada tarea tiene tres valores de v0, uno por pre-entrenamiento, para ver cuánto cambia v0 sólo por el azar del pre-entrenamiento. Las tareas son las que tenían diferencias firmes o probables en la fase 4.
+
+### Valores (media de 3 semillas de ajuste; test, y entre paréntesis validación)
+
+| Tarea | v0 s0 | v0 s1 | v0 s2 | v1 | v1.1 |
+|---|---|---|---|---|---|
+| T1 (AUL) | 0,619 (0,612) | 0,617 (0,610) | 0,611 (0,607) | **0,628** (0,622) | 0,621 (0,615) |
+| T3 (AUL) | 0,725 (0,711) | 0,728 (0,716) | 0,730 (0,717) | 0,732 (0,716) | 0,727 (0,711) |
+| T4 (AUC macro) | 0,772 (0,767) | 0,777 (0,772) | 0,777 (0,771) | 0,778 (0,771) | 0,777 (0,770) |
+| T2c (AUC macro) | 0,741 (0,740) | 0,743 (0,744) | 0,741 (0,741) | 0,743 (0,743) | **0,749** (0,748) |
+
+- **Los tres pre-entrenamientos de v0 difieren entre sí hasta 0,007** (T1 test; entre 0,002 y 0,006 en las otras). Es del mismo orden que las diferencias de la fase 4.
+- **El pre-entrenado de v0 que usé como referencia (semilla 0) quedó por debajo de los otros dos en T3 y T4** (0,004 a 0,006 en las dos muestras, con el IC fuera del cero en siete de las ocho comparaciones), y fue el más alto en T1.
+
+### Criterio fijado en el plan
+
+«La versión con huecos supera el azar del pre-entrenamiento si queda por encima de los tres valores de v0, en test y en validación.»
+
+| Tarea | Versión | Sobre los 3 v0 (test / validación) | Menor margen (test / validación) | Veredicto del plan |
+|---|---|---|---|---|
+| T1 | v1 | sí / sí | +0,010 / +0,010 | supera el azar |
+| T1 | v1.1 | sí / sí | +0,002 / +0,003 | supera el azar, por la letra; ver abajo |
+| T3 | v1 | sí / no | +0,003 / −0,001 | no se distingue |
+| T3 | v1.1 | no / no | −0,003 / −0,006 | no se distingue |
+| T4 | v1 | sí / no | +0,002 / −0,001 | no se distingue |
+| T4 | v1.1 | sí / no | +0,001 / −0,003 | no se distingue |
+| T2c | v1 | no / no | −0,000 / −0,001 | no se distingue |
+| T2c | v1.1 | sí / sí | +0,006 / +0,004 | **supera el azar** |
+
+**Una salvedad sobre mi propio criterio.** Tal como lo escribí, sólo pide que la media de la versión quede por encima, sin importar por cuánto. Con eso, v1.1 en T1 «supera» por +0,002, un margen menor que lo que varían los v0 entre sí (0,007): no lo tomo como superación. Con el criterio más exigente (margen mayor que el rango de los v0 y diferencia pareada con el intervalo fuera del cero contra los tres), pasan sólo **v1 en T1** y **v1.1 en T2c**. Informo las dos lecturas; la segunda es la que uso en las conclusiones.
+
+### Diferencias pareadas [IC 95 %] de las que dependen las conclusiones
+
+| Tarea | Comparación | Test | Validación |
+|---|---|---|---|
+| T1 | v1 − v0 s0 / s1 / s2 | +0,010 * / +0,012 * / +0,017 * | +0,010 * / +0,012 * / +0,014 * |
+| T1 | v1.1 − v0 s0 / s1 / s2 | +0,002 / +0,004 / +0,009 * | +0,003 / +0,005 / +0,008 * |
+| T3 | v1 − v0 s0 / s1 / s2 | +0,008 * / +0,004 / +0,003 | +0,005 * / −0,001 / −0,001 |
+| T4 | v1 − v0 s0 / s1 / s2 | +0,006 * / +0,002 / +0,002 | +0,004 * / −0,001 / +0,000 |
+| T4 | v1.1 − v0 s0 / s1 / s2 | +0,005 * / +0,001 / +0,001 | +0,003 / −0,003 / −0,001 |
+| T2c | v1.1 − v0 s0 / s1 / s2 | +0,008 * / +0,006 * / +0,008 * | +0,008 * / +0,004 * / +0,006 * |
+
+`*` = el IC excluye el cero. Todas las diferencias entre los tres pre-entrenamientos de v0 y los intervalos completos están en `fase4/fase4b.md`.
+
+### Qué cambia
+
+- **T1, v1: se confirma.** Mejora contra los tres v0 en test y en validación, con diferencias de +0,010 a +0,017, y el margen mínimo supera el rango de los v0. Con el promedio de los tres v0 como referencia (0,6155 en test) v1 queda +0,013 arriba.
+- **T2c, v1.1: se confirma.** Con el promedio de los tres v0 (0,7417), +0,0075. v1 no mejora T2c contra ninguno.
+- **T3 y T4: no se sostiene.** Contra el promedio de los tres v0 las ventajas de v1 bajan a +0,005 (T3) y +0,003 (T4) en test, y a +0,001 en validación; las de v1.1 en T4, a +0,002 y −0,000. Las diferencias que veía la fase 4 venían sobre todo de que el v0 de referencia estaba bajo.
+- **T1, v1.1: no se confirma.** Sigue siendo un empate, con la pequeña ventaja nominal de +0,002 a +0,009 según el v0.
+- **El criterio de éxito de `PLAN_v1.md` queda igual que en la sección 5.** Se apoya en T1, y la mejora de v1 en T1 resiste. En T3 y T4 «no empeoran» sigue valiendo. La salvedad sobre alcanzar a la logística no cambia: v1 sigue a −0,006 de ella (0,634). Los v0 de semillas 1 y 2 quedan a −0,017 y −0,023, así que, medido contra los tres v0, v1 recorta más de la distancia que lo dicho en la sección 5.
+
+### Límites
+
+- **Dos pre-entrenamientos más de v0 no son una distribución.** Dan una idea del tamaño del azar (rango de 0,002 a 0,007), no su cola. Un cuarto pre-entrenamiento podría salir por arriba de v1 en T1; lo que se sabe es que tres no lo hicieron.
+- **El azar de v1 y de v1.1 no se midió.** Si fuera mayor que el de v0, hasta las diferencias confirmadas podrían ser de esa corrida. No hay motivo para pensarlo, pero no está probado.
+- **La comparación se hizo en 4 de las 7 tareas.** T2, T3d y T4c ya empataban y no se repitieron.
+- **El criterio fijado era laxo** (sólo ordena las medias); la lectura exigente la agregué yo después de ver los resultados.
+
+## 12. Qué sigue (para decidir)
+
+Nada de esto está decidido ni encolado. Cada opción necesita su plan y aprobación. La opción 1 de la versión anterior de este informe ya está hecha (sección 11).
+
+1. **Otra semilla de pre-entrenamiento de v1** (~5,5 h de GPU, más su ajuste fino en T1). Es la prueba directa de que la mejora de T1 es de la versión y no de esa corrida. Ahora es más barata de justificar: es la única tarea donde v1 resistió, así que alcanza con T1 (3 corridas de ajuste).
+2. **Aislar los arreglos de v1.1.** Un pre-entrenamiento con el SOP sin atajo y con los `SINREG` como objetivos del MLM (~5,5 h). Prueba la hipótesis de por qué v1 gana en T1 y podría juntar lo mejor de las dos versiones. Tiene sentido ahora que se sabe que la ventaja de v1 en T1 es real y la de v1.1 en T2c también.
+3. **Seguir con `PLAN_v1.md`:** control con un solo token `SINREG` (fase 5) y análisis de qué aprendió el modelo sobre los huecos (fase 6), con v1 como modelo principal.
+4. **Indicador de campo dentro del evento** (`v1/informes/fase3_evaluacion.md`, D5). Sigue pendiente y afecta a las tres versiones. A la luz de la sección 8, su efecto sobre las tareas es incierto.
+
+**Recomendación:** la 2. Con la fase 4b hay dos efectos reales y distintos (v1 en T1, v1.1 en T2c) y una hipótesis concreta sobre el primero; la 2 la pone a prueba y a la vez dice si se pueden tener los dos efectos con un solo pre-entrenamiento. La 1 es más barata pero sólo confirma lo que ya resistió contra tres pre-entrenamientos de v0.
 
 ## Cómo reproducir
 
@@ -509,6 +576,7 @@ Desde `v1_1/`, con las predicciones de las 64 corridas en `runs/` y `runs/v1pre/
 ```bash
 PYTHONPATH=src ../v0/.venv/bin/python scripts/comparar_versiones.py --bootstrap 1000   # ~35 min: fase4/<tarea>.md y resumen.json
 PYTHONPATH=src ../v0/.venv/bin/python scripts/fase4_detalle.py --bootstrap 1000        # ~6 min con 4 procesos: detalle.json y corridas.md
+PYTHONPATH=src:scripts ../v0/.venv/bin/python scripts/fase4b_comparar.py --bootstrap 1000   # ~12 min con 4 procesos: fase4b.json y fase4b.md (necesita v0/runs/pre_s1 y pre_s2)
 ```
 
 - Las tablas `fase4/<tarea>.md` son la salida de la corrida del 2026-11-09 de `comparar_versiones.py`, restaurada desde su registro. Las predicciones y el script no cambiaron desde entonces, y sus semillas aleatorias son fijas. `resumen.json` no se volvió a generar: lo que traía está en `detalle.json`.
