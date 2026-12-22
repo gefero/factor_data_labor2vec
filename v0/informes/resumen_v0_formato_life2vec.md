@@ -54,9 +54,9 @@ El paper pregunta si un modelo de lenguaje sobre secuencias de eventos de vida p
 
 **Veredicto:** *adaptación fiel del esquema, con datos mucho más pobres.* Diferencias con el código original verificadas: orden de tokens dentro del evento fijo (aleatorio en el original), ruido temporal ±15 días (±5) y eliminación del 10 % de los tokens por documento (un token por evento).
 
-![Figura 2](figuras/esquema_labor2vec.png)
+![Figura 2](figuras/esquema_labor2vec_flujo.png)
 
-**Figura 2.** Esquema de labor2vec, réplica de la Fig. 1 del paper: cada mes de cada relación laboral es un evento de cinco tokens más `[SEP]`; a cada token se le suman edad, posición absoluta (días desde el 1-1-1996) y segmento. El encoder resume la secuencia y el decodificador predice la tarea (acá T1). Valores ilustrativos.
+**Figura 2.** De la historia laboral a la predicción, con un trabajador inventado. **1)** Sus relaciones registradas en la MLER, con el hueco sin registro, el corte (31-12-2015) y el período que se predice. **2)** Cada mes de cada relación es un evento: cinco tokens (salario, tamaño, rama, provincia e inicio de la empresa) más `[SEP]`. **3)** A cada token se le suman su edad, su posición absoluta (días desde el 1-1-1996) y su segmento. **4)** El documento que recibe el modelo: el fondo y los 131 eventos en orden, 790 tokens (entero en el anexo). **5)** El transformer, pre-entrenado con MLM y SOP, resume el documento en un vector por persona, y un decodificador por tarea predice T1 a T4. El documento se arma con el mismo código que el del modelo.
 
 ### 2.2 El modelo labor2vec
 
@@ -397,4 +397,150 @@ Reemplaza al TCAV con un análisis que admite referencias: modelos lineales que 
 - Variación por pre-entrenamiento: `v1_1/informes/fase4/fase4b.md` (commit `cfd5eb2`).
 - Síntesis previas: `informes/informe_final.md` (secciones 3.7 y 3.8) y `informes/manuscrito_preliminar.md`.
 - Paper: Savcisens, G. et al. (2023). *Using Sequences of Life-events to Predict Human Lives*. arXiv:2306.03009v1.
-- Figuras: 2, 3, 6, 7, 8, 9, 10 y 11 son las del manuscrito (`python -m labor2vec.analisis.figuras_manuscrito`); 1, 4 y 5 son propias de este resumen (`PYTHONPATH=src .venv/bin/python scripts/figuras_resumen_life2vec.py`, con números copiados de los informes). Todas en `informes/figuras/` (PNG y PDF).
+- Figuras: 3, 6, 7, 8, 9, 10 y 11 son las del manuscrito (`python -m labor2vec.analisis.figuras_manuscrito`); 1, 4 y 5 son propias de este resumen (`PYTHONPATH=src .venv/bin/python scripts/figuras_resumen_life2vec.py`, con números copiados de los informes); la 2 y la tabla del anexo salen de `PYTHONPATH=src .venv/bin/python -m labor2vec.analisis.esquema_docs` (con `--anexo`, la tabla). Todas en `informes/figuras/` (PNG y PDF).
+
+---
+
+## Anexo. El documento completo del trabajador de la Figura 2
+
+El trabajador es inventado (varón, nacido en 1980), pero su documento se arma con la función del modelo (`construir_documento`) y el vocabulario real, así que es exactamente lo que recibiría labor2vec. Tiene 790 tokens: los 4 del fondo y 131 eventos de 6 tokens. Valores elegidos para el ejemplo:
+
+- **Relación A** (marzo de 2003 a agosto de 2008): comercio minorista no especializado (`RAMA_5211`), 10 a 50 personas (`TAM_3`), empresa iniciada en 2001-2005 (`ANT_2`); el percentil salarial sube de 50 a 62.
+- **Relación B** (marzo de 2011 a diciembre de 2015): transporte automotor de cargas (`RAMA_6021`), 50 a 200 personas (`TAM_2`), empresa iniciada en 2006-2010 (`ANT_3`); el percentil sube de 78 a 85.
+- **Relación C** (febrero a agosto de 2014, en paralelo con B): limpieza de edificios (`RAMA_7493`), hasta 10 personas (`TAM_4`), empresa posterior a 2010 (`ANT_4`); percentil 15.
+- Todas en Córdoba (`PROV_14`). En los meses con dos relaciones va primero la más antigua (B). El segmento recorre el ciclo 2, 3, 1 evento por evento; el fondo va con posición 0, edad 0 y segmento 1. Posición: días desde el 1-1-1996 hasta el día 15 del mes.
+
+| # | Mes | Relación | Tokens | Edad | Posición (días) | Segmento |
+|---|---|---|---|---|---|---|
+| — | — | fondo | `[CLS] SEXO_V NAC_1980 [SEP]` | 0 | 0 | 1 |
+| 1 | mar 2003 | A | `REM_050 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 22 | 2.630 | 2 |
+| 2 | abr 2003 | A | `REM_050 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 22 | 2.661 | 3 |
+| 3 | may 2003 | A | `REM_050 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 22 | 2.691 | 1 |
+| 4 | jun 2003 | A | `REM_051 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 22 | 2.722 | 2 |
+| 5 | jul 2003 | A | `REM_051 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.752 | 3 |
+| 6 | ago 2003 | A | `REM_051 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.783 | 1 |
+| 7 | sep 2003 | A | `REM_051 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.814 | 2 |
+| 8 | oct 2003 | A | `REM_052 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.844 | 3 |
+| 9 | nov 2003 | A | `REM_052 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.875 | 1 |
+| 10 | dic 2003 | A | `REM_052 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.905 | 2 |
+| 11 | ene 2004 | A | `REM_052 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.936 | 3 |
+| 12 | feb 2004 | A | `REM_053 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.967 | 1 |
+| 13 | mar 2004 | A | `REM_053 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 2.996 | 2 |
+| 14 | abr 2004 | A | `REM_053 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 3.027 | 3 |
+| 15 | may 2004 | A | `REM_053 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 3.057 | 1 |
+| 16 | jun 2004 | A | `REM_053 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 23 | 3.088 | 2 |
+| 17 | jul 2004 | A | `REM_054 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.118 | 3 |
+| 18 | ago 2004 | A | `REM_054 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.149 | 1 |
+| 19 | sep 2004 | A | `REM_054 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.180 | 2 |
+| 20 | oct 2004 | A | `REM_054 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.210 | 3 |
+| 21 | nov 2004 | A | `REM_055 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.241 | 1 |
+| 22 | dic 2004 | A | `REM_055 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.271 | 2 |
+| 23 | ene 2005 | A | `REM_055 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.302 | 3 |
+| 24 | feb 2005 | A | `REM_055 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.333 | 1 |
+| 25 | mar 2005 | A | `REM_056 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.361 | 2 |
+| 26 | abr 2005 | A | `REM_056 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.392 | 3 |
+| 27 | may 2005 | A | `REM_056 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.422 | 1 |
+| 28 | jun 2005 | A | `REM_057 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 24 | 3.453 | 2 |
+| 29 | jul 2005 | A | `REM_057 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.483 | 3 |
+| 30 | ago 2005 | A | `REM_057 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.514 | 1 |
+| 31 | sep 2005 | A | `REM_057 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.545 | 2 |
+| 32 | oct 2005 | A | `REM_057 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.575 | 3 |
+| 33 | nov 2005 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.606 | 1 |
+| 34 | dic 2005 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.636 | 2 |
+| 35 | ene 2006 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.667 | 3 |
+| 36 | feb 2006 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.698 | 1 |
+| 37 | mar 2006 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.726 | 2 |
+| 38 | abr 2006 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.757 | 3 |
+| 39 | may 2006 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.787 | 1 |
+| 40 | jun 2006 | A | `REM_058 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 25 | 3.818 | 2 |
+| 41 | jul 2006 | A | `REM_059 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 3.848 | 3 |
+| 42 | ago 2006 | A | `REM_059 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 3.879 | 1 |
+| 43 | sep 2006 | A | `REM_059 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 3.910 | 2 |
+| 44 | oct 2006 | A | `REM_059 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 3.940 | 3 |
+| 45 | nov 2006 | A | `REM_059 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 3.971 | 1 |
+| 46 | dic 2006 | A | `REM_059 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 4.001 | 2 |
+| 47 | ene 2007 | A | `REM_059 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 4.032 | 3 |
+| 48 | feb 2007 | A | `REM_060 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 4.063 | 1 |
+| 49 | mar 2007 | A | `REM_060 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 4.091 | 2 |
+| 50 | abr 2007 | A | `REM_060 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 4.122 | 3 |
+| 51 | may 2007 | A | `REM_060 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 4.152 | 1 |
+| 52 | jun 2007 | A | `REM_060 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 26 | 4.183 | 2 |
+| 53 | jul 2007 | A | `REM_060 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.213 | 3 |
+| 54 | ago 2007 | A | `REM_060 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.244 | 1 |
+| 55 | sep 2007 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.275 | 2 |
+| 56 | oct 2007 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.305 | 3 |
+| 57 | nov 2007 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.336 | 1 |
+| 58 | dic 2007 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.366 | 2 |
+| 59 | ene 2008 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.397 | 3 |
+| 60 | feb 2008 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.428 | 1 |
+| 61 | mar 2008 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.457 | 2 |
+| 62 | abr 2008 | A | `REM_061 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.488 | 3 |
+| 63 | may 2008 | A | `REM_062 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.518 | 1 |
+| 64 | jun 2008 | A | `REM_062 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 27 | 4.549 | 2 |
+| 65 | jul 2008 | A | `REM_062 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 28 | 4.579 | 3 |
+| 66 | ago 2008 | A | `REM_062 TAM_3 RAMA_5211 PROV_14 ANT_2 [SEP]` | 28 | 4.610 | 1 |
+| 67 | mar 2011 | B | `REM_078 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 30 | 5.552 | 2 |
+| 68 | abr 2011 | B | `REM_078 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 30 | 5.583 | 3 |
+| 69 | may 2011 | B | `REM_078 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 30 | 5.613 | 1 |
+| 70 | jun 2011 | B | `REM_079 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 30 | 5.644 | 2 |
+| 71 | jul 2011 | B | `REM_079 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.674 | 3 |
+| 72 | ago 2011 | B | `REM_079 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.705 | 1 |
+| 73 | sep 2011 | B | `REM_079 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.736 | 2 |
+| 74 | oct 2011 | B | `REM_080 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.766 | 3 |
+| 75 | nov 2011 | B | `REM_080 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.797 | 1 |
+| 76 | dic 2011 | B | `REM_080 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.827 | 2 |
+| 77 | ene 2012 | B | `REM_080 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.858 | 3 |
+| 78 | feb 2012 | B | `REM_080 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.889 | 1 |
+| 79 | mar 2012 | B | `REM_081 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.918 | 2 |
+| 80 | abr 2012 | B | `REM_081 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.949 | 3 |
+| 81 | may 2012 | B | `REM_081 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 5.979 | 1 |
+| 82 | jun 2012 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 31 | 6.010 | 2 |
+| 83 | jul 2012 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.040 | 3 |
+| 84 | ago 2012 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.071 | 1 |
+| 85 | sep 2012 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.102 | 2 |
+| 86 | oct 2012 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.132 | 3 |
+| 87 | nov 2012 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.163 | 1 |
+| 88 | dic 2012 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.193 | 2 |
+| 89 | ene 2013 | B | `REM_082 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.224 | 3 |
+| 90 | feb 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.255 | 1 |
+| 91 | mar 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.283 | 2 |
+| 92 | abr 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.314 | 3 |
+| 93 | may 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.344 | 1 |
+| 94 | jun 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 32 | 6.375 | 2 |
+| 95 | jul 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.405 | 3 |
+| 96 | ago 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.436 | 1 |
+| 97 | sep 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.467 | 2 |
+| 98 | oct 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.497 | 3 |
+| 99 | nov 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.528 | 1 |
+| 100 | dic 2013 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.558 | 2 |
+| 101 | ene 2014 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.589 | 3 |
+| 102 | feb 2014 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.620 | 1 |
+| 103 | feb 2014 | C | `REM_015 TAM_4 RAMA_7493 PROV_14 ANT_4 [SEP]` | 33 | 6.620 | 2 |
+| 104 | mar 2014 | B | `REM_083 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.648 | 3 |
+| 105 | mar 2014 | C | `REM_015 TAM_4 RAMA_7493 PROV_14 ANT_4 [SEP]` | 33 | 6.648 | 1 |
+| 106 | abr 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.679 | 2 |
+| 107 | abr 2014 | C | `REM_015 TAM_4 RAMA_7493 PROV_14 ANT_4 [SEP]` | 33 | 6.679 | 3 |
+| 108 | may 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.709 | 1 |
+| 109 | may 2014 | C | `REM_015 TAM_4 RAMA_7493 PROV_14 ANT_4 [SEP]` | 33 | 6.709 | 2 |
+| 110 | jun 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 33 | 6.740 | 3 |
+| 111 | jun 2014 | C | `REM_015 TAM_4 RAMA_7493 PROV_14 ANT_4 [SEP]` | 33 | 6.740 | 1 |
+| 112 | jul 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.770 | 2 |
+| 113 | jul 2014 | C | `REM_015 TAM_4 RAMA_7493 PROV_14 ANT_4 [SEP]` | 34 | 6.770 | 3 |
+| 114 | ago 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.801 | 1 |
+| 115 | ago 2014 | C | `REM_015 TAM_4 RAMA_7493 PROV_14 ANT_4 [SEP]` | 34 | 6.801 | 2 |
+| 116 | sep 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.832 | 3 |
+| 117 | oct 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.862 | 1 |
+| 118 | nov 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.893 | 2 |
+| 119 | dic 2014 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.923 | 3 |
+| 120 | ene 2015 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.954 | 1 |
+| 121 | feb 2015 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 6.985 | 2 |
+| 122 | mar 2015 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 7.013 | 3 |
+| 123 | abr 2015 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 7.044 | 1 |
+| 124 | may 2015 | B | `REM_084 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 7.074 | 2 |
+| 125 | jun 2015 | B | `REM_085 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 34 | 7.105 | 3 |
+| 126 | jul 2015 | B | `REM_085 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 35 | 7.135 | 1 |
+| 127 | ago 2015 | B | `REM_085 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 35 | 7.166 | 2 |
+| 128 | sep 2015 | B | `REM_085 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 35 | 7.197 | 3 |
+| 129 | oct 2015 | B | `REM_085 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 35 | 7.227 | 1 |
+| 130 | nov 2015 | B | `REM_085 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 35 | 7.258 | 2 |
+| 131 | dic 2015 | B | `REM_085 TAM_2 RAMA_6021 PROV_14 ANT_3 [SEP]` | 35 | 7.288 | 3 |
